@@ -4,11 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Homes.As | Find Your Next Property</title>
+  <title>Homes.As | Property Management & Listings</title>
   <style>
     :root {
       --primary: #1e3a8a;
       --accent: #059669;
+      --danger: #dc2626;
       --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
@@ -19,100 +20,265 @@
     header { background: var(--card); padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 10; }
     .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; }
     .logo span { color: var(--accent); }
-    nav a { margin-left: 1.5rem; text-decoration: none; color: var(--text); font-weight: 500; }
-    .hero { background: linear-gradient(135deg, #1e3a8a, #0f172a); color: white; padding: 4rem 5%; text-align: center; }
-    .hero h1 { font-size: 2.5rem; margin-bottom: 0.75rem; }
-    .hero p { color: #cbd5e1; max-width: 600px; margin: 0 auto 2rem; }
+    nav { display: flex; align-items: center; gap: 1.25rem; }
+    nav a { text-decoration: none; color: var(--text); font-weight: 500; }
+    .btn-auth { background: var(--primary); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-auth.logged-in { background: var(--accent); }
+    .hero { background: linear-gradient(135deg, #1e3a8a, #0f172a); color: white; padding: 3.5rem 5%; text-align: center; }
+    .hero h1 { font-size: 2.3rem; margin-bottom: 0.5rem; }
+    .hero p { color: #cbd5e1; max-width: 600px; margin: 0 auto 1.5rem; }
     .search-bar { background: white; padding: 0.75rem; border-radius: 8px; max-width: 750px; margin: 0 auto; display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .search-bar input, .search-bar select { flex: 1; min-width: 150px; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; }
     .search-bar button { background: var(--accent); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
-    .container { max-width: 1200px; margin: 3rem auto; padding: 0 5%; }
+
+    .container { max-width: 1200px; margin: 2.5rem auto; padding: 0 5%; }
+    .admin-panel { display: none; background: white; border: 2px solid var(--primary); border-radius: 10px; padding: 1.5rem; margin-bottom: 2.5rem; }
+    .admin-panel.visible { display: block; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+    .admin-grid input, .admin-grid select { padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .btn-add { background: var(--accent); color: white; border: none; padding: 0.65rem 1.25rem; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    .btn-csv { background: #334155; color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; }
+
     .section-title { font-size: 1.75rem; margin-bottom: 1.5rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
     .card { background: var(--card); border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07); }
-    .card-img { height: 200px; background: #cbd5e1; display: flex; align-items: center; justify-content: center; color: #475569; font-weight: 600; }
+    .card-img { height: 180px; background: #cbd5e1; display: flex; align-items: center; justify-content: center; color: #475569; font-weight: 600; }
     .card-body { padding: 1.25rem; }
     .badge { display: inline-block; background: #dcfce7; color: #166534; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; margin-bottom: 0.5rem; }
     .price { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-bottom: 0.25rem; }
-    .location { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
-    .features { display: flex; gap: 1rem; font-size: 0.85rem; color: var(--muted); border-top: 1px solid #e2e8f0; padding-top: 0.75rem; margin-bottom: 1rem; }
+    .location { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
+    .features { font-size: 0.85rem; color: var(--muted); border-top: 1px solid #e2e8f0; padding-top: 0.75rem; margin-bottom: 1rem; }
     .btn-group { display: flex; gap: 0.5rem; }
-    .btn { flex: 1; text-align: center; padding: 0.6rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    .btn { flex: 1; text-align: center; padding: 0.6rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; }
     .btn-primary { background: var(--primary); color: white; }
     .btn-whatsapp { background: #25d366; color: white; }
+    .btn-delete { background: var(--danger); color: white; flex: 0.4; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-backdrop.active { display: flex; }
+    .modal { background: white; width: 100%; max-width: 400px; border-radius: 12px; padding: 2rem; position: relative; }
+    .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .form-group input, .form-group select { width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .btn-submit { width: 100%; background: var(--primary); color: white; border: none; padding: 0.75rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
     footer { background: #0f172a; color: #94a3b8; text-align: center; padding: 2rem 5%; margin-top: 4rem; }
   </style>
 </head>
 <body>
   <header>
-    <a href="https://homes.as" class="logo">Homes<span>.As</span></a>
+    <a href="#" class="logo">Homes<span>.As</span></a>
     <nav>
       <a href="#listings">Properties</a>
-      <a href="#contact">List With Us</a>
+      <button id="authTrigger" class="btn-auth" onclick="handleAuthButton()">Sign In</button>
     </nav>
   </header>
+
   <section class="hero">
     <h1>Find Your Ideal Home or Investment</h1>
-    <p>Verified residential apartments, family homes, and prime plots with transparent pricing and instant site-visit booking.</p>
+    <p>Verified residential apartments, family homes, and prime plots with live database updates.</p>
     <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="Search location (e.g., Kilimani, Thika, Westlands)..." onkeyup="filterListings()">
-      <select id="typeFilter" onchange="filterListings()">
+      <input type="text" id="searchInput" placeholder="Search location or title..." onkeyup="renderProperties()">
+      <select id="typeFilter" onchange="renderProperties()">
         <option value="all">All Property Types</option>
         <option value="Apartment">Apartment</option>
         <option value="House">House</option>
         <option value="Land">Land / Plot</option>
       </select>
-      <button onclick="filterListings()">Search</button>
+      <button onclick="renderProperties()">Search</button>
     </div>
   </section>
+
   <main class="container" id="listings">
+    <!-- Agent / Admin Add Listing Panel -->
+    <section class="admin-panel" id="adminPanel">
+      <div class="admin-header">
+        <h3>Manage Listings (Database Connected)</h3>
+        <a href="/api/export/csv" class="btn-csv">Export CSV</a>
+      </div>
+      <form class="admin-grid" onsubmit="addProperty(event)">
+        <input type="text" id="newTitle" placeholder="Property Title (e.g. 2-Bed Apt)" required />
+        <input type="text" id="newLocation" placeholder="Location (e.g. Westlands, Nairobi)" required />
+        <select id="newType">
+          <option value="Apartment">Apartment</option>
+          <option value="House">House</option>
+          <option value="Land">Land</option>
+        </select>
+        <input type="text" id="newStatus" value="For Sale" placeholder="Status (For Sale / To Let)" required />
+        <input type="number" id="newPrice" placeholder="Price in KES (e.g. 12500000)" required />
+        <input type="text" id="newSpecs" placeholder="Specs (e.g. 2 Beds • 2 Baths • 120 sqm)" required />
+        <button type="submit" class="btn-add">+ Add Property</button>
+      </form>
+    </section>
+
     <h2 class="section-title">Featured Properties</h2>
-    <div class="grid" id="propertyGrid">
-      <div class="card" data-location="kilimani nairobi" data-type="Apartment">
-        <div class="card-img">Property Photo Placeholder</div>
-        <div class="card-body">
-          <span class="badge">For Sale</span>
-          <div class="price">KES 14,500,000</div>
-          <h3>Modern 3-Bedroom Apartment</h3>
-          <div class="location">Kilimani, Nairobi</div>
-          <div class="features"><span>3 Beds</span><span>3 Baths</span><span>165 sqm</span></div>
-          <div class="btn-group">
-            <a href="#contact" class="btn btn-primary">Book Viewing</a>
-            <a href="https://wa.me" class="btn btn-whatsapp" target="_blank">WhatsApp</a>
-          </div>
-        </div>
-      </div>
-      <div class="card" data-location="thika kiambu" data-type="House">
-        <div class="card-img">Property Photo Placeholder</div>
-        <div class="card-body">
-          <span class="badge">For Sale</span>
-          <div class="price">KES 18,000,000</div>
-          <h3>4-Bedroom Maisonette + DSQ</h3>
-          <div class="location">Thika, Kiambu</div>
-          <div class="features"><span>4 Beds</span><span>4 Baths</span><span>Gated Community</span></div>
-          <div class="btn-group">
-            <a href="#contact" class="btn btn-primary">Book Viewing</a>
-            <a href="https://wa.me" class="btn btn-whatsapp" target="_blank">WhatsApp</a>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div class="grid" id="propertyGrid"></div>
   </main>
-  <footer id="contact">
+
+  <!-- Sign-In Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <h2 style="color: var(--primary); margin-bottom: 0.5rem;">Sign In to Homes.As</h2>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem;">Sign in as Property Agent or Administrator to add/delete listings.</p>
+      <form onsubmit="submitLogin(event)">
+        <div class="form-group">
+          <label>Role</label>
+          <select id="userRole">
+            <option value="Property Agent">Property Agent</option>
+            <option value="Administrator">Administrator</option>
+            <option value="Buyer / Tenant">Buyer / Tenant</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="userEmail" placeholder="rkmconsultancey@gmail.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password (min 6 chars)</label>
+          <input type="password" id="userPass" placeholder="••••••" required minlength="6" />
+        </div>
+        <button type="submit" class="btn-submit">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
     <p><strong>Homes.As</strong> — Verified Real Estate & Property Listings</p>
     <p style="font-size: 0.85rem; margin-top: 0.5rem;">&copy; 2027 Homes.As. All rights reserved.</p>
   </footer>
+
   <script>
-    function filterListings() {
+    let allProperties = [];
+
+    function getSession() {
+      return JSON.parse(localStorage.getItem('homes_as_session'));
+    }
+
+    function updateAuthUI() {
+      const session = getSession();
+      const btn = document.getElementById('authTrigger');
+      const panel = document.getElementById('adminPanel');
+      if (session) {
+        btn.textContent = `${session.email.split('@')[0]} (${session.role}) • Sign Out`;
+        btn.classList.add('logged-in');
+        if (session.role === 'Property Agent' || session.role === 'Administrator') {
+          panel.classList.add('visible');
+        } else {
+          panel.classList.remove('visible');
+        }
+      } else {
+        btn.textContent = 'Sign In';
+        btn.classList.remove('logged-in');
+        panel.classList.remove('visible');
+      }
+      renderProperties();
+    }
+
+    function handleAuthButton() {
+      if (getSession()) {
+        localStorage.removeItem('homes_as_session');
+        updateAuthUI();
+      } else {
+        document.getElementById('authModal').classList.add('active');
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('authModal').classList.remove('active');
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('userEmail').value.trim();
+      const password = document.getElementById('userPass').value;
+      const role = document.getElementById('userRole').value;
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, role })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem('homes_as_session', JSON.stringify(data));
+        closeModal();
+        updateAuthUI();
+      } else {
+        alert('Sign in failed. Check password length.');
+      }
+    }
+
+    async function loadProperties() {
+      const res = await fetch('/api/properties');
+      allProperties = await res.json();
+      renderProperties();
+    }
+
+    function renderProperties() {
       const query = document.getElementById('searchInput').value.toLowerCase();
       const type = document.getElementById('typeFilter').value;
-      document.querySelectorAll('.card').forEach(card => {
-        const loc = card.getAttribute('data-location');
-        const propType = card.getAttribute('data-type');
-        const title = card.querySelector('h3').innerText.toLowerCase();
-        card.style.display = ((loc.includes(query) || title.includes(query)) && (type === 'all' || propType === type)) ? 'block' : 'none';
-      });
+      const session = getSession();
+      const canEdit = session && (session.role === 'Property Agent' || session.role === 'Administrator');
+
+      const grid = document.getElementById('propertyGrid');
+      grid.innerHTML = allProperties
+        .filter(p => (p.location.toLowerCase().includes(query) || p.title.toLowerCase().includes(query)) && (type === 'all' || p.property_type === type))
+        .map(p => `
+          <div class="card">
+            <div class="card-img">${p.property_type} Photo</div>
+            <div class="card-body">
+              <span class="badge">${p.status}</span>
+              <div class="price">KES ${Number(p.price_kes).toLocaleString()}</div>
+              <h3>${p.title}</h3>
+              <div class="location">${p.location}</div>
+              <div class="features">${p.specs}</div>
+              <div class="btn-group">
+                <a href="https://wa.me{encodeURIComponent(p.title)}" class="btn btn-whatsapp" target="_blank">WhatsApp</a>
+                ${canEdit ? `<button class="btn btn-delete" onclick="deleteProperty(${p.id})">Delete</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `).join('');
     }
+
+    async function addProperty(e) {
+      e.preventDefault();
+      const session = getSession();
+      const payload = {
+        title: document.getElementById('newTitle').value.trim(),
+        location: document.getElementById('newLocation').value.trim(),
+        property_type: document.getElementById('newType').value,
+        status: document.getElementById('newStatus').value.trim(),
+        price_kes: parseInt(document.getElementById('newPrice').value, 10),
+        specs: document.getElementById('newSpecs').value.trim()
+      };
+      const res = await fetch('/api/properties', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.token}`
+        },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        e.target.reset();
+        document.getElementById('newStatus').value = 'For Sale';
+        loadProperties();
+      }
+    }
+
+    async function deleteProperty(id) {
+      const session = getSession();
+      const res = await fetch(`/api/properties/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${session.token}` }
+      });
+      if (res.ok) loadProperties();
+    }
+
+    updateAuthUI();
+    loadProperties();
   </script>
 </body>
 </html>
