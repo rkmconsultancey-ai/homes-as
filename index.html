@@ -4,11 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Homes.As | Property Management & Listings</title>
+  <title>Homes.As | All 47 Counties Property Listings</title>
   <style>
     :root {
       --primary: #1e3a8a;
       --accent: #059669;
+      --warn: #d97706;
       --danger: #dc2626;
       --bg: #f8fafc;
       --card: #ffffff;
@@ -26,34 +27,51 @@
     .btn-auth.logged-in { background: var(--accent); }
     .hero { background: linear-gradient(135deg, #1e3a8a, #0f172a); color: white; padding: 3.5rem 5%; text-align: center; }
     .hero h1 { font-size: 2.3rem; margin-bottom: 0.5rem; }
-    .hero p { color: #cbd5e1; max-width: 600px; margin: 0 auto 1.5rem; }
-    .search-bar { background: white; padding: 0.75rem; border-radius: 8px; max-width: 750px; margin: 0 auto; display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .search-bar input, .search-bar select { flex: 1; min-width: 150px; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; }
+    .hero p { color: #cbd5e1; max-width: 650px; margin: 0 auto 1.5rem; }
+    .search-bar { background: white; padding: 0.75rem; border-radius: 8px; max-width: 900px; margin: 0 auto; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .search-bar input, .search-bar select { flex: 1; min-width: 160px; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
     .search-bar button { background: var(--accent); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
 
     .container { max-width: 1200px; margin: 2.5rem auto; padding: 0 5%; }
     .admin-panel { display: none; background: white; border: 2px solid var(--primary); border-radius: 10px; padding: 1.5rem; margin-bottom: 2.5rem; }
     .admin-panel.visible { display: block; }
     .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
-    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
-    .admin-grid input, .admin-grid select { padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; }
-    .btn-add { background: var(--accent); color: white; border: none; padding: 0.65rem 1.25rem; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; align-items: center; }
+    .admin-grid input, .admin-grid select { padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; }
+    .btn-add { background: var(--accent); color: white; border: none; padding: 0.7rem 1.25rem; border-radius: 6px; font-weight: 700; cursor: pointer; }
     .btn-csv { background: #334155; color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; }
 
-    .section-title { font-size: 1.75rem; margin-bottom: 1.5rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
-    .card { background: var(--card); border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07); }
-    .card-img { height: 180px; background: #cbd5e1; display: flex; align-items: center; justify-content: center; color: #475569; font-weight: 600; }
-    .card-body { padding: 1.25rem; }
-    .badge { display: inline-block; background: #dcfce7; color: #166534; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; margin-bottom: 0.5rem; }
+    /* County Quick-Select Pills */
+    .county-section { background: white; border-radius: 10px; padding: 1.25rem; margin-bottom: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .county-section h3 { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--primary); }
+    .county-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; max-height: 150px; overflow-y: auto; padding-right: 0.25rem; }
+    .pill { background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--text); padding: 0.3rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .pill:hover, .pill.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem; }
+    .section-title { font-size: 1.75rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+    .card { background: var(--card); border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07); display: flex; flex-direction: column; }
+    .card-img { height: 190px; background: #cbd5e1; display: flex; align-items: center; justify-content: center; color: #475569; font-weight: 600; overflow: hidden; position: relative; }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .county-tag { position: absolute; top: 0.65rem; right: 0.65rem; background: rgba(15, 23, 42, 0.82); color: white; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px; }
+    .card-body { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; }
+    .badge { display: inline-block; background: #dcfce7; color: #166534; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; margin-bottom: 0.5rem; align-self: flex-start; }
+    .badge.sold { background: #fee2e2; color: #991b1b; }
     .price { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-bottom: 0.25rem; }
     .location { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
     .features { font-size: 0.85rem; color: var(--muted); border-top: 1px solid #e2e8f0; padding-top: 0.75rem; margin-bottom: 1rem; }
-    .btn-group { display: flex; gap: 0.5rem; }
-    .btn { flex: 1; text-align: center; padding: 0.6rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; }
-    .btn-primary { background: var(--primary); color: white; }
+    .btn-group { display: flex; gap: 0.4rem; margin-top: auto; flex-wrap: wrap; }
+    .btn { flex: 1; text-align: center; padding: 0.55rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; }
     .btn-whatsapp { background: #25d366; color: white; }
-    .btn-delete { background: var(--danger); color: white; flex: 0.4; }
+    .btn-edit { background: var(--warn); color: white; flex: 0.5; }
+    .btn-delete { background: var(--danger); color: white; flex: 0.5; }
+    .btn-save { background: var(--accent); color: white; }
+    .btn-cancel { background: #64748b; color: white; }
+    .empty-state { background: white; padding: 2.5rem; border-radius: 10px; text-align: center; color: var(--muted); grid-column: 1 / -1; }
+
+    .edit-field { width: 100%; padding: 0.45rem 0.6rem; border: 1px solid #94a3b8; border-radius: 5px; margin-bottom: 0.5rem; font-size: 0.9rem; }
+    .edit-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); display: block; margin-bottom: 0.15rem; }
 
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }
     .modal-backdrop.active { display: flex; }
@@ -76,10 +94,13 @@
   </header>
 
   <section class="hero">
-    <h1>Find Your Ideal Home or Investment</h1>
-    <p>Verified residential apartments, family homes, and prime plots with live database updates.</p>
+    <h1>Find Your Ideal Home or Investment Across Kenya</h1>
+    <p>Browse verified apartments, family houses, and titled plots across all 47 Kenyan counties.</p>
     <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="Search location or title..." onkeyup="renderProperties()">
+      <input type="text" id="searchInput" placeholder="Search town, estate, or title..." onkeyup="renderProperties()">
+      <select id="countyFilter" onchange="syncCountyPills(); renderProperties()">
+        <option value="all">All 47 Counties</option>
+      </select>
       <select id="typeFilter" onchange="renderProperties()">
         <option value="all">All Property Types</option>
         <option value="Apartment">Apartment</option>
@@ -94,25 +115,36 @@
     <!-- Agent / Admin Add Listing Panel -->
     <section class="admin-panel" id="adminPanel">
       <div class="admin-header">
-        <h3>Manage Listings (Database Connected)</h3>
+        <h3>Add New Listing (Database + Photo Upload)</h3>
         <a href="/api/export/csv" class="btn-csv">Export CSV</a>
       </div>
       <form class="admin-grid" onsubmit="addProperty(event)">
         <input type="text" id="newTitle" placeholder="Property Title (e.g. 2-Bed Apt)" required />
-        <input type="text" id="newLocation" placeholder="Location (e.g. Westlands, Nairobi)" required />
+        <select id="newCounty" required></select>
+        <input type="text" id="newLocation" placeholder="Area / Town (e.g. Westlands)" required />
         <select id="newType">
           <option value="Apartment">Apartment</option>
           <option value="House">House</option>
           <option value="Land">Land</option>
         </select>
-        <input type="text" id="newStatus" value="For Sale" placeholder="Status (For Sale / To Let)" required />
+        <input type="text" id="newStatus" value="For Sale" placeholder="Status (For Sale / To Let / Sold)" required />
         <input type="number" id="newPrice" placeholder="Price in KES (e.g. 12500000)" required />
         <input type="text" id="newSpecs" placeholder="Specs (e.g. 2 Beds • 2 Baths • 120 sqm)" required />
-        <button type="submit" class="btn-add">+ Add Property</button>
+        <input type="file" id="newImageFile" accept="image/*" title="Upload Property Photo" />
+        <button type="submit" class="btn-add" id="addBtn">+ Add Property</button>
       </form>
     </section>
 
-    <h2 class="section-title">Featured Properties</h2>
+    <!-- All 47 Counties Directory -->
+    <section class="county-section">
+      <h3>Browse by County (All 47 Counties of Kenya)</h3>
+      <div class="county-pills" id="countyPills"></div>
+    </section>
+
+    <div class="section-header">
+      <h2 class="section-title" id="resultsHeading">Featured Properties (All Counties)</h2>
+      <span id="resultsCount" style="color: var(--muted); font-weight: 600;"></span>
+    </div>
     <div class="grid" id="propertyGrid"></div>
   </main>
 
@@ -121,7 +153,7 @@
     <div class="modal">
       <button class="modal-close" onclick="closeModal()">&times;</button>
       <h2 style="color: var(--primary); margin-bottom: 0.5rem;">Sign In to Homes.As</h2>
-      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem;">Sign in as Property Agent or Administrator to add/delete listings.</p>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem;">Sign in as Property Agent or Administrator to add, edit, or upload photos.</p>
       <form onsubmit="submitLogin(event)">
         <div class="form-group">
           <label>Role</label>
@@ -145,12 +177,74 @@
   </div>
 
   <footer>
-    <p><strong>Homes.As</strong> — Verified Real Estate & Property Listings</p>
+    <p><strong>Homes.As</strong> — Verified Real Estate & Property Listings Across All 47 Kenyan Counties</p>
     <p style="font-size: 0.85rem; margin-top: 0.5rem;">&copy; 2027 Homes.As. All rights reserved.</p>
   </footer>
 
   <script>
+    const KENYA_COUNTIES = [
+      "Baringo", "Bomet", "Bungoma", "Busia", "Elgeyo-Marakwet", "Embu", "Garissa",
+      "Homa Bay", "Isiolo", "Kajiado", "Kakamega", "Kericho", "Kiambu", "Kilifi",
+      "Kirinyaga", "Kisii", "Kisumu", "Kitui", "Kwale", "Laikipia", "Lamu",
+      "Machakos", "Makueni", "Mandera", "Marsabit", "Meru", "Migori", "Mombasa",
+      "Murang'a", "Nairobi", "Nakuru", "Nandi", "Narok", "Nyamira", "Nyandarua",
+      "Nyeri", "Samburu", "Siaya", "Taita-Taveta", "Tana River", "Tharaka-Nithi",
+      "Trans Nzoia", "Turkana", "Uasin Gishu", "Vihiga", "Wajir", "West Pokot"
+    ];
+
+    const FALLBACK_PROPERTIES = [
+      { id: 1, title: "Modern 3-Bedroom Apartment", county: "Nairobi", location: "Kilimani, Nairobi", property_type: "Apartment", status: "For Sale", price_kes: 14500000, specs: "3 Beds • 3 Baths • 165 sqm", image_url: "" },
+      { id: 2, title: "4-Bedroom Maisonette + DSQ", county: "Kiambu", location: "Thika, Kiambu", property_type: "House", status: "For Sale", price_kes: 18000000, specs: "4 Beds • 4 Baths • Gated Community", image_url: "" },
+      { id: 3, title: "50x100 Serviced Residential Plot", county: "Kiambu", location: "Ruiru, Eastern Bypass", property_type: "Land", status: "Ready Title", price_kes: 3200000, specs: "1/8 Acre • Freehold Title • Water & Power", image_url: "" },
+      { id: 4, title: "3-Bedroom Beachfront Apartment", county: "Mombasa", location: "Nyali, Mombasa", property_type: "Apartment", status: "For Sale", price_kes: 22000000, specs: "3 Beds • Ocean View • Swimming Pool", image_url: "" },
+      { id: 5, title: "4-Bedroom Executive Bungalow", county: "Nakuru", location: "Milimani, Nakuru", property_type: "House", status: "For Sale", price_kes: 13500000, specs: "4 Beds • 1/4 Acre Compound • Solar", image_url: "" },
+      { id: 6, title: "Lakeside 3-Bedroom Villa", county: "Kisumu", location: "Milimani, Kisumu", property_type: "House", status: "For Sale", price_kes: 16000000, specs: "3 Beds • Lake View • Backup Generator", image_url: "" },
+      { id: 7, title: "1/4 Acre Prime Residential Plot", county: "Uasin Gishu", location: "Elgon View, Eldoret", property_type: "Land", status: "Ready Title", price_kes: 4800000, specs: "1/4 Acre • Tarmac Access • Water & Power", image_url: "" },
+      { id: 8, title: "50x100 Controlled Estate Plot", county: "Kajiado", location: "Kitengela, Kajiado", property_type: "Land", status: "Ready Title", price_kes: 2400000, specs: "1/8 Acre • Gated Court • Title Deed Ready", image_url: "" }
+    ];
+
     let allProperties = [];
+    let editingId = null;
+
+    function initCounties() {
+      const filterSelect = document.getElementById('countyFilter');
+      const newCountySelect = document.getElementById('newCounty');
+      const pillsContainer = document.getElementById('countyPills');
+
+      let pillsHtml = `<button class="pill active" data-county="all" onclick="selectCounty('all')">All (47)</button>`;
+
+      KENYA_COUNTIES.forEach(county => {
+        const opt1 = document.createElement('option');
+        opt1.value = county;
+        opt1.textContent = `${county} County`;
+        filterSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = county;
+        opt2.textContent = county;
+        if (county === "Nairobi") opt2.selected = true;
+        newCountySelect.appendChild(opt2);
+
+        pillsHtml += `<button class="pill" data-county="${county}" onclick="selectCounty('${county.replace("'", "\\'")}')">${county}</button>`;
+      });
+
+      pillsContainer.innerHTML = pillsHtml;
+    }
+
+    function selectCounty(county) {
+      document.getElementById('countyFilter').value = county;
+      syncCountyPills();
+      renderProperties();
+    }
+
+    function syncCountyPills() {
+      const selected = document.getElementById('countyFilter').value;
+      document.querySelectorAll('.pill').forEach(p => {
+        p.classList.toggle('active', p.getAttribute('data-county') === selected);
+      });
+      document.getElementById('resultsHeading').textContent =
+        selected === 'all' ? 'Featured Properties (All Counties)' : `Properties in ${selected} County`;
+    }
 
     function getSession() {
       return JSON.parse(localStorage.getItem('homes_as_session'));
@@ -172,6 +266,7 @@
         btn.textContent = 'Sign In';
         btn.classList.remove('logged-in');
         panel.classList.remove('visible');
+        editingId = null;
       }
       renderProperties();
     }
@@ -205,54 +300,203 @@
         closeModal();
         updateAuthUI();
       } else {
-        alert('Sign in failed. Check password length.');
+        alert('Sign in failed. Ensure server.py is running and password is at least 6 characters.');
       }
     }
 
+    async function uploadFileIfSelected(fileInput, token) {
+      if (!fileInput || !fileInput.files || fileInput.files.length === 0) return null;
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` },
+        body: formData
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.detail || 'Image upload failed');
+        return null;
+      }
+      const data = await res.json();
+      return data.image_url;
+    }
+
     async function loadProperties() {
-      const res = await fetch('/api/properties');
-      allProperties = await res.json();
+      try {
+        const res = await fetch('/api/properties');
+        if (res.ok) {
+          allProperties = await res.json();
+        } else {
+          allProperties = FALLBACK_PROPERTIES;
+        }
+      } catch (err) {
+        allProperties = FALLBACK_PROPERTIES;
+      }
       renderProperties();
+    }
+
+    function startEdit(id) {
+      editingId = id;
+      renderProperties();
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      renderProperties();
+    }
+
+    async function saveEdit(id, existingImageUrl) {
+      const session = getSession();
+      const fileInput = document.getElementById(`edit-file-${id}`);
+      const uploadedUrl = await uploadFileIfSelected(fileInput, session.token);
+
+      const payload = {
+        title: document.getElementById(`edit-title-${id}`).value.trim(),
+        county: document.getElementById(`edit-county-${id}`).value,
+        location: document.getElementById(`edit-location-${id}`).value.trim(),
+        property_type: document.getElementById(`edit-type-${id}`).value,
+        status: document.getElementById(`edit-status-${id}`).value.trim(),
+        price_kes: parseInt(document.getElementById(`edit-price-${id}`).value, 10),
+        specs: document.getElementById(`edit-specs-${id}`).value.trim(),
+        image_url: uploadedUrl || existingImageUrl || ""
+      };
+
+      const res = await fetch(`/api/properties/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.token}`
+        },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        editingId = null;
+        loadProperties();
+      } else {
+        alert('Failed to save changes.');
+      }
     }
 
     function renderProperties() {
       const query = document.getElementById('searchInput').value.toLowerCase();
+      const selectedCounty = document.getElementById('countyFilter').value;
       const type = document.getElementById('typeFilter').value;
       const session = getSession();
       const canEdit = session && (session.role === 'Property Agent' || session.role === 'Administrator');
 
+      const filtered = allProperties.filter(p => {
+        const pCounty = p.county || "Nairobi";
+        const matchesText = p.location.toLowerCase().includes(query) || p.title.toLowerCase().includes(query) || pCounty.toLowerCase().includes(query);
+        const matchesCounty = selectedCounty === 'all' || pCounty === selectedCounty;
+        const matchesType = type === 'all' || p.property_type === type;
+        return matchesText && matchesCounty && matchesType;
+      });
+
+      document.getElementById('resultsCount').textContent = `${filtered.length} listing${filtered.length === 1 ? '' : 's'}`;
+
       const grid = document.getElementById('propertyGrid');
-      grid.innerHTML = allProperties
-        .filter(p => (p.location.toLowerCase().includes(query) || p.title.toLowerCase().includes(query)) && (type === 'all' || p.property_type === type))
-        .map(p => `
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>No listings in ${selectedCounty === 'all' ? 'this search' : selectedCounty + ' County'} yet</h3>
+            <p style="margin-top: 0.5rem;">Sign in as a <strong>Property Agent</strong> or <strong>Administrator</strong> to add the first property in ${selectedCounty === 'all' ? 'Kenya' : selectedCounty + ' County'}.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const pCounty = p.county || "Nairobi";
+        const imgHtml = p.image_url
+          ? `<img src="${p.image_url}" alt="${p.title}" /><span class="county-tag">${pCounty} County</span>`
+          : `${p.property_type} Photo<span class="county-tag">${pCounty} County</span>`;
+
+        if (canEdit && editingId === p.id) {
+          const countyOptions = KENYA_COUNTIES.map(c => `<option value="${c}" ${c === pCounty ? 'selected' : ''}>${c}</option>`).join('');
+          return `
+            <div class="card" style="border: 2px solid var(--warn);">
+              <div class="card-img">${imgHtml}</div>
+              <div class="card-body">
+                <label class="edit-label">County</label>
+                <select class="edit-field" id="edit-county-${p.id}">${countyOptions}</select>
+                <label class="edit-label">Status (e.g. For Sale, Reserved, Sold)</label>
+                <input class="edit-field" id="edit-status-${p.id}" value="${p.status}" />
+                <label class="edit-label">Price (KES)</label>
+                <input class="edit-field" type="number" id="edit-price-${p.id}" value="${p.price_kes}" />
+                <label class="edit-label">Title</label>
+                <input class="edit-field" id="edit-title-${p.id}" value="${p.title}" />
+                <label class="edit-label">Area / Town</label>
+                <input class="edit-field" id="edit-location-${p.id}" value="${p.location}" />
+                <label class="edit-label">Type</label>
+                <select class="edit-field" id="edit-type-${p.id}">
+                  <option value="Apartment" ${p.property_type === 'Apartment' ? 'selected' : ''}>Apartment</option>
+                  <option value="House" ${p.property_type === 'House' ? 'selected' : ''}>House</option>
+                  <option value="Land" ${p.property_type === 'Land' ? 'selected' : ''}>Land</option>
+                </select>
+                <label class="edit-label">Specs</label>
+                <input class="edit-field" id="edit-specs-${p.id}" value="${p.specs}" />
+                <label class="edit-label">Replace Photo (optional)</label>
+                <input class="edit-field" type="file" id="edit-file-${p.id}" accept="image/*" />
+                <div class="btn-group">
+                  <button class="btn btn-save" onclick="saveEdit(${p.id}, '${p.image_url || ''}')">Save</button>
+                  <button class="btn btn-cancel" onclick="cancelEdit()">Cancel</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const isSold = p.status.toLowerCase() === 'sold';
+        return `
           <div class="card">
-            <div class="card-img">${p.property_type} Photo</div>
+            <div class="card-img">${imgHtml}</div>
             <div class="card-body">
-              <span class="badge">${p.status}</span>
+              <span class="badge ${isSold ? 'sold' : ''}">${p.status}</span>
               <div class="price">KES ${Number(p.price_kes).toLocaleString()}</div>
               <h3>${p.title}</h3>
-              <div class="location">${p.location}</div>
+              <div class="location">${p.location} (${pCounty} County)</div>
               <div class="features">${p.specs}</div>
               <div class="btn-group">
-                <a href="https://wa.me{encodeURIComponent(p.title)}" class="btn btn-whatsapp" target="_blank">WhatsApp</a>
-                ${canEdit ? `<button class="btn btn-delete" onclick="deleteProperty(${p.id})">Delete</button>` : ''}
+                <a href="https://wa.me{encodeURIComponent(p.title + ' in ' + pCounty + ' County')}" class="btn btn-whatsapp" target="_blank">WhatsApp</a>
+                ${canEdit ? `
+                  <button class="btn btn-edit" onclick="startEdit(${p.id})">Edit</button>
+                  <button class="btn btn-delete" onclick="deleteProperty(${p.id})">Delete</button>
+                ` : ''}
               </div>
             </div>
           </div>
-        `).join('');
+        `;
+      }).join('');
     }
 
     async function addProperty(e) {
       e.preventDefault();
       const session = getSession();
+      if (!session || !session.token) {
+        alert('Please sign in as a Property Agent or Administrator first.');
+        document.getElementById('authModal').classList.add('active');
+        return;
+      }
+
+      const addBtn = document.getElementById('addBtn');
+      addBtn.textContent = 'Saving...';
+
+      const fileInput = document.getElementById('newImageFile');
+      const uploadedUrl = await uploadFileIfSelected(fileInput, session.token);
+
+      const selectedCounty = document.getElementById('newCounty').value;
       const payload = {
         title: document.getElementById('newTitle').value.trim(),
+        county: selectedCounty,
         location: document.getElementById('newLocation').value.trim(),
         property_type: document.getElementById('newType').value,
         status: document.getElementById('newStatus').value.trim(),
         price_kes: parseInt(document.getElementById('newPrice').value, 10),
-        specs: document.getElementById('newSpecs').value.trim()
+        specs: document.getElementById('newSpecs').value.trim(),
+        image_url: uploadedUrl || ""
       };
+
       const res = await fetch('/api/properties', {
         method: 'POST',
         headers: {
@@ -261,10 +505,28 @@
         },
         body: JSON.stringify(payload)
       });
+
+      addBtn.textContent = '+ Add Property';
+      if (res.status === 401 || res.status === 403) {
+        localStorage.removeItem('homes_as_session');
+        updateAuthUI();
+        alert('Your session expired after a server restart. Please sign in again to save.');
+        document.getElementById('authModal').classList.add('active');
+        return;
+      }
+
       if (res.ok) {
         e.target.reset();
         document.getElementById('newStatus').value = 'For Sale';
-        loadProperties();
+        document.getElementById('newCounty').value = selectedCounty;
+        document.getElementById('searchInput').value = '';
+        document.getElementById('typeFilter').value = 'all';
+        selectCounty(selectedCounty);
+        await loadProperties();
+        document.getElementById('resultsHeading').scrollIntoView({ behavior: 'smooth' });
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || 'Could not save property. Check all fields.');
       }
     }
 
@@ -277,6 +539,7 @@
       if (res.ok) loadProperties();
     }
 
+    initCounties();
     updateAuthUI();
     loadProperties();
   </script>
